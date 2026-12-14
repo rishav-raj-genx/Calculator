@@ -1,49 +1,48 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculator!</title>
-    <link rel="stylesheet" href=" https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
-    <link rel="stylesheet" href="Cal.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Client-side calculator built with HTML, CSS, and vanilla JavaScript featuring safe expression parsing, keyboard input, and dark/light theme toggle." />
+  <title>Calculator</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050a14' stroke='%2300ddff' stroke-width='4'/%3E%3Cpath d='M20 22h10M25 17v10M35 22h10M20 42l8 8M28 42l-8 8M35 44h10M35 49h10' stroke='%2300ddff' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="Cal.css" />
 </head>
-
-
 <body>
-    <div class="calculator">
-        <div class="dis">
-            <input type="text" readonly class="display" placeholder="00">
-            <input type="text" readonly class="inpute" placeholder="00">
-        </div>
-        <div class="keys">
-            <button class="button" id="color"><i class="fa-regular fa-sun fa-xs"
-                    style="color: rgb(0, 221, 255);"></i></button>
-            <button class="button white" id="left">C</button>
-            <button class="button white" id="right">=</button>
-            <button class="button white">(</button>
-            <button class="button white">)</button>
-            <button class="button white">%</button>
-            <button class="button white">x</button>
-            <button class="button">7</button>
-            <button class="button">8</button>
-            <button class="button">9</button>
-            <button class="button white">/</button>
-            <button class="button">4</button>
-            <button class="button">5</button>
-            <button class="button">6</button>
-            <button class="button white">*</button>
-            <button class="button">1</button>
-            <button class="button">2</button>
-            <button class="button">3</button>
-            <button class="button white">-</button>
-            <button class="button">00</button>
-            <button class="button">0</button>
-            <button class="button">.</button>
-            <button class="button white">+</button>
-        </div>
+  <main class="calculator" aria-label="Calculator">
+    <div class="dis">
+      <input type="text" readonly class="inpute" aria-label="Expression input" placeholder="0" />
+      <input type="text" readonly class="display" aria-label="Calculation result" placeholder="0" />
     </div>
-    <script src="Cal.js"></script>
+    <div class="keys">
+      <button type="button" class="button" id="color" aria-label="Toggle light and dark theme" title="Toggle theme">
+        <i class="fa-regular fa-sun" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="button white" id="left" data-key="C" aria-label="Clear all">C</button>
+      <button type="button" class="button white" id="right" data-key="=" aria-label="Equals">=</button>
+      <button type="button" class="button white" data-key="(">(</button>
+      <button type="button" class="button white" data-key=")">)</button>
+      <button type="button" class="button white" data-key="%">%</button>
+      <button type="button" class="button white" data-key="backspace" aria-label="Backspace">⌫</button>
+      <button type="button" class="button" data-key="7">7</button>
+      <button type="button" class="button" data-key="8">8</button>
+      <button type="button" class="button" data-key="9">9</button>
+      <button type="button" class="button white" data-key="/">/</button>
+      <button type="button" class="button" data-key="4">4</button>
+      <button type="button" class="button" data-key="5">5</button>
+      <button type="button" class="button" data-key="6">6</button>
+      <button type="button" class="button white" data-key="*">*</button>
+      <button type="button" class="button" data-key="1">1</button>
+      <button type="button" class="button" data-key="2">2</button>
+      <button type="button" class="button" data-key="3">3</button>
+      <button type="button" class="button white" data-key="-">-</button>
+      <button type="button" class="button" data-key="00">00</button>
+      <button type="button" class="button" data-key="0">0</button>
+      <button type="button" class="button" data-key=".">.</button>
+      <button type="button" class="button white" data-key="+">+</button>
+    </div>
+  </main>
+  <script src="Cal.js"></script>
 </body>
-
 </html>

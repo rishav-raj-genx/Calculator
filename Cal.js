@@ -1,79 +1,198 @@
-let string = "";
-let string1 = "";
+const input = document.querySelector(".inpute");
+const display = document.querySelector(".display");
+const keysContainer = document.querySelector(".keys");
+const themeIcon = document.querySelector("#color i");
+
+let expression = "";
 let isDark = true;
-let body = document.querySelector("body")
-let input = document.querySelector(".inpute");
-let display = document.querySelector(".display");
-let buttons = document.querySelectorAll(".button");
-let color = document.querySelector("#color")
-let white = document.querySelectorAll(".white")
-let i = document.querySelector("i");
-let button = document.querySelector("button")
 
-Array.from(buttons).forEach((button) => {
-    button.addEventListener('click', clickMe);
-    button.addEventListener('keydown', key);
-})
+function tokenize(expr) {
+  const tokens = [];
+  let i = 0;
 
-function clickMe(cc) {
-    if (cc.target.id === "color" || cc.target.closest("#color")) {
-        isDark = !isDark;
-        if (isDark) {
-            body.classList.remove("body");
-            body.classList.add("bb");
-        } else {
-            body.classList.remove("bb");
-            body.classList.add("body");
-        }
-    } else if (cc.target.innerHTML == '=') {
-        cal();
-    } else if (cc.target.innerHTML == 'C') {
-        input.value = "";
-        string = '';
-        display.value = "";
-    } else if (cc.target.innerHTML == 'x') {
-        string = string.slice(0, -1);
-        input.value = string;
-    } else {
-        string = string + cc.target.innerHTML;
-        input.value = string;
-        display.value = "";
+  while (i < expr.length) {
+    const ch = expr[i];
+    if (/\s/.test(ch)) {
+      i += 1;
+      continue;
     }
+
+    if ("+-*/%()".includes(ch)) {
+      tokens.push({ type: "op", value: ch });
+      i += 1;
+      continue;
+    }
+
+    if (/[0-9.]/.test(ch)) {
+      let numStr = "";
+      let dotCount = 0;
+      while (i < expr.length && /[0-9.]/.test(expr[i])) {
+        if (expr[i] === ".") dotCount += 1;
+        if (dotCount > 1) throw new Error("Invalid decimal");
+        numStr += expr[i];
+        i += 1;
+      }
+      const parsed = Number(numStr);
+      if (!Number.isFinite(parsed) || numStr === ".") throw new Error("Invalid number");
+      tokens.push({ type: "num", value: parsed });
+      continue;
+    }
+
+    throw new Error("Invalid token");
+  }
+
+  return tokens;
 }
 
-function cal() {
-    try {
-        string1 = eval(string);
-        input.value = "";
-        string = '';
-        display.value = string1;
-    } catch (error) {
-        display.value = "Error";
-        string = "";
-        input.value = "";
+function evaluateExpression(expr) {
+  const tokens = tokenize(expr);
+  if (tokens.length === 0) return "";
+  let pos = 0;
 
+  function peek() {
+    return tokens[pos];
+  }
+
+  function consume() {
+    const tok = tokens[pos];
+    pos += 1;
+    return tok;
+  }
+
+  function parseExpression() {
+    let left = parseTerm();
+    while (peek() && (peek().value === "+" || peek().value === "-")) {
+      const op = consume().value;
+      const right = parseTerm();
+      left = op === "+" ? left + right : left - right;
     }
+    return left;
+  }
+
+  function parseTerm() {
+    let left = parseUnary();
+    while (peek() && (peek().value === "*" || peek().value === "/" || peek().value === "%")) {
+      const op = consume().value;
+      const right = parseUnary();
+      if ((op === "/" || op === "%") && right === 0) {
+        throw new Error("Division by zero");
+      }
+      if (op === "*") left *= right;
+      else if (op === "/") left /= right;
+      else left %= right;
+    }
+    return left;
+  }
+
+  function parseUnary() {
+    if (peek() && (peek().value === "+" || peek().value === "-")) {
+      const op = consume().value;
+      const val = parseUnary();
+      return op === "-" ? -val : val;
+    }
+    return parsePrimary();
+  }
+
+  function parsePrimary() {
+    const tok = peek();
+    if (!tok) throw new Error("Unexpected end");
+
+    if (tok.type === "num") {
+      consume();
+      return tok.value;
+    }
+
+    if (tok.value === "(") {
+      consume();
+      const val = parseExpression();
+      if (!peek() || peek().value !== ")") {
+        throw new Error("Unbalanced parentheses");
+      }
+      consume();
+      return val;
+    }
+
+    throw new Error("Unexpected token");
+  }
+
+  const result = parseExpression();
+  if (pos !== tokens.length || !Number.isFinite(result)) {
+    throw new Error("Malformed expression");
+  }
+
+  return Number(result.toPrecision(12)).toString();
 }
 
-
-function key(event) {
-    if (['/', '*', '-', '+', 'Enter', 'Backspace'].includes(event.key)) {
-        event.preventDefault();
-    }
-
-    if (event.key === 'Enter') {
-        cal();
-    } else if (event.key === 'Backspace') {
-        string = string.slice(0, -1);
-        input.value = string;
-    } else if (event.key === 'Escape') {
-        string = "";
-        input.value = "";
-        display.value = "";
-    } else if (!isNaN(event.key) || ['+', '-', '*', '/', '.'].includes(event.key)) {
-        string += event.key;
-        input.value = string;
-    } else {
-        display.value = "";
-    }
+function toggleTheme() {
+  isDark = !isDark;
+  document.body.classList.toggle("light-theme", !isDark);
+  if (themeIcon) {
+    themeIcon.className = isDark ? "fa-regular fa-sun" : "fa-regular fa-moon";
+  }
 }
+
+function clearAll() {
+  expression = "";
+  input.value = "";
+  display.value = "";
+}
+
+function backspace() {
+  expression = expression.slice(0, -1);
+  input.value = expression;
+}
+
+function calculate() {
+  if (!expression) return;
+  try {
+    const result = evaluateExpression(expression);
+    display.value = result;
+    expression = result;
+    input.value = "";
+  } catch {
+    display.value = "Error";
+    expression = "";
+    input.value = "";
+  }
+}
+
+function appendToken(token) {
+  expression += token;
+  input.value = expression;
+  display.value = "";
+}
+
+keysContainer.addEventListener("click", (event) => {
+  const btn = event.target.closest("button");
+  if (!btn) return;
+
+  if (btn.id === "color") {
+    toggleTheme();
+    return;
+  }
+
+  const key = btn.dataset.key;
+  if (!key) return;
+
+  if (key === "=") calculate();
+  else if (key === "C") clearAll();
+  else if (key === "backspace") backspace();
+  else appendToken(key);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+  if (["/", "*", "-", "+", "%", "(", ")", "."].includes(event.key) || /^[0-9]$/.test(event.key)) {
+    event.preventDefault();
+    appendToken(event.key);
+  } else if (event.key === "Enter" || event.key === "=") {
+    event.preventDefault();
+    calculate();
+  } else if (event.key === "Backspace") {
+    event.preventDefault();
+    backspace();
+  } else if (event.key === "Escape" || event.key.toLowerCase() === "c") {
+    clearAll();
+  }
+});
